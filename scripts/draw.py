@@ -4,6 +4,7 @@ import json
 import math
 import os
 import urllib.request
+from collections import deque
 from datetime import date
 from pathlib import Path
 
@@ -142,34 +143,125 @@ def stats(merged, projects, calendar):
     svg("stats.svg", 1000, 140, ", ".join(f"{v} {l}" for v, l in cells), body)
 
 
-def skyline(calendar):
+def route(food, columns, rows):
+    """Plays the game: returns the head's cell at each step, and when each cell is eaten."""
+    home = (-1, 3)
+    path, eaten, left = [home], {}, set(food)
+
+    def walk(goals):
+        # Shortest way to the nearest goal, around the body if there is one.
+        for body in (set(path[-longest(len(eaten)):]), set()):
+            came, queue = {path[-1]: None}, deque([path[-1]])
+            while queue:
+                cell = queue.popleft()
+                if cell in goals and came[cell]:
+                    steps = []
+                    while came[cell]:
+                        steps.append(cell)
+                        cell = came[cell]
+                    return steps[::-1]
+                x, y = cell
+                for step in ((x + 1, y), (x, y + 1), (x, y - 1), (x - 1, y)):
+                    inside = -1 <= step[0] <= columns and -1 <= step[1] <= rows
+                    if inside and step not in came and step not in body:
+                        came[step] = cell
+                        queue.append(step)
+        raise SystemExit("snake found no way forward")
+
+    while left:
+        for cell in walk(left):
+            path.append(cell)
+            if cell in left:
+                left.remove(cell)
+                eaten[cell] = len(path) - 1
+    if path[-1] != home:
+        path += walk({home})
+    return path, eaten
+
+
+def longest(meals):
+    return min(4 + meals // 12, 16)
+
+
+def snake(calendar):
     weeks = calendar["weeks"]
-    peak = max(d["contributionCount"] for w in weeks for d in w["contributionDays"]) or 1
-    dx, dy, tall = 15, 5.6, 130
-    left, top = 50 + 7 * dx, 96
-    body = ""
-    for w, week in enumerate(weeks):
-        for day in week["contributionDays"]:
-            d, n = day["weekday"], day["contributionCount"]
-            x, y = left + (w - d) * dx, top + (w + d) * dy
-            # Square root keeps quiet days visible next to the busiest one.
-            h = 2 + tall * math.sqrt(n / peak) if n else 2
-            color = ramp(w / (len(weeks) - 1)) if n else "#1b1826"
-            a, b = dx - 1.2, dy - 0.45
-            t = y - h
-            body += (
-                f'<path fill="{color}" d="M{x:.1f} {t - b:.1f}l{a:.1f} {b:.2f}l{-a:.1f} {b:.2f}l{-a:.1f} {-b:.2f}z"/>'
-                f'<path fill="{mix(color, BG, 0.35)}" d="M{x - a:.1f} {t:.1f}l{a:.1f} {b:.2f}v{h:.1f}l{-a:.1f} {-b:.2f}z"/>'
-                f'<path fill="{mix(color, BG, 0.6)}" d="M{x + a:.1f} {t:.1f}l{-a:.1f} {b:.2f}v{h:.1f}l{a:.1f} {-b:.2f}z"/>'
+    days = {
+        (w, day["weekday"]): day["contributionCount"]
+        for w, week in enumerate(weeks)
+        for day in week["contributionDays"]
+    }
+    peak = max(days.values()) or 1
+    path, eaten = route([c for c, n in days.items() if n], len(weeks), 7)
+    steps, pitch, size = max(len(path) - 1, 1), 17.2, 13.6
+    pace = 0.11
+    seconds = steps * pace
+    left, top = (1000 - pitch * len(weeks) + pitch - size) / 2, 44
+    empty = "#1b1826"
+
+    def at(step):
+        return f"{100 * step / steps:.2f}%"
+
+    # Only the turns are needed; the browser fills in the straight runs.
+    turns = [
+        i for i in range(len(path))
+        if i in (0, len(path) - 1)
+        or (path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])
+        != (path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1])
+    ]
+    style = "@keyframes go{" + "".join(
+        f"{at(i)}{{transform:translate({path[i][0] * pitch:.1f}px,{path[i][1] * pitch:.1f}px)}}"
+        for i in turns
+    ) + "}"
+    style += f".s{{animation:go {seconds:.2f}s linear infinite}}.c,.g{{animation-duration:{seconds:.2f}s;animation-iteration-count:infinite}}"
+
+    body = f'<g transform="translate({left:.1f} {top})">'
+    for index, (cell, n) in enumerate(days.items()):
+        fill = ramp(math.sqrt(n / peak)) if n else empty
+        extra = ""
+        if n:
+            bite = eaten[cell]
+            style += (
+                f"@keyframes c{index}{{0%,{at(bite - 0.3)}{{fill:{fill}}}"
+                f"{at(bite)},99%{{fill:{empty}}}to{{fill:{fill}}}}}"
             )
+            extra = f' class="c" style="animation-name:c{index}"'
+        body += (
+            f'<rect x="{cell[0] * pitch:.1f}" y="{cell[1] * pitch:.1f}" width="{size}" '
+            f'height="{size}" rx="3" fill="{fill}"{extra}/>'
+        )
+
+    meals = sorted(eaten.values())
+    full = longest(len(meals))
+    for k in reversed(range(full)):
+        inset = 0 if k == 0 else 0.5 + 1.8 * k / full
+        side = size - 2 * inset
+        part = (
+            f'<rect x="{inset:.1f}" y="{inset:.1f}" width="{side:.1f}" height="{side:.1f}" '
+            f'rx="4" fill="{mix(INK, "#b9a4ff", k / full)}"/>'
+        )
+        if k == 0:
+            part += f'<circle cx="4.4" cy="5" r="1.5" fill="{BG}"/><circle cx="9.2" cy="5" r="1.5" fill="{BG}"/>'
+        if k >= 4:
+            # Joins the tail once enough squares are eaten, and goes before the next round.
+            grown = meals[(k - 3) * 12 - 1] + k
+            style += (
+                f"@keyframes g{k}{{0%,{at(min(grown, steps - 3))}{{opacity:0}}"
+                f"{at(min(grown + 1, steps - 2))},{at(steps - 1)}{{opacity:1}}to{{opacity:0}}}}"
+            )
+            part = f'<g class="g" opacity="0" style="animation-name:g{k}">{part}</g>'
+        # Each part runs the same route, k steps behind the head.
+        delay = (k - steps) * pace if k else 0
+        body += f'<g class="s" style="animation-delay:{delay:.2f}s" transform="translate({-pitch} {3 * pitch:.1f})">{part}</g>'
+    body += "</g>"
     first = date.fromisoformat(weeks[0]["contributionDays"][0]["date"])
     last = date.fromisoformat(weeks[-1]["contributionDays"][-1]["date"])
-    body += text(36, 400, 20, INK, "A year of contributions", weight=600)
-    body += text(36, 426, 15, MUTED, f"{first:%b %Y} to {last:%b %Y}, one tower per day", MONO)
+    body += text(left, 210, 18, INK, "A year of contributions", weight=600)
+    body += text(1000 - left, 210, 15, MUTED, f"{first:%b %Y} to {last:%b %Y}", MONO, extra='text-anchor="end"')
+    style += "@media(prefers-reduced-motion:reduce){.s,.c,.g{animation:none}}"
     svg(
-        "skyline.svg", 1000, 460,
-        f"{calendar['totalContributions']:,} contributions in the past year, drawn as a 3D skyline",
-        body,
+        "snake.svg", 1000, 238,
+        f"A snake eating {calendar['totalContributions']:,} contributions from the past year",
+        body, style,
     )
 
 
@@ -178,5 +270,5 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     hero()
     stats(merged, projects, calendar)
-    skyline(calendar)
+    snake(calendar)
     print(f"{merged} merged PRs in {projects} projects, {calendar['totalContributions']} contributions")

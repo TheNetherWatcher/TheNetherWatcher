@@ -30,4 +30,4 @@ Every PR, with what changed and why, is in [oss-contributions](https://github.co
 
 <br/>
 
-<img width="100%" alt="A year of contributions, drawn as a 3D skyline" src="profile/skyline.svg"/>
+<img width="100%" alt="A year of contributions, eaten by a snake" src="profile/snake.svg"/>
