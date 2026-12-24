@@ -1,60 +1,33 @@
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=120&section=header&text=Bharat%20Kaurav&fontSize=40&fontAlignY=35"/>
-</p>
+<a href="https://www.bharatkaurav.com/"><img width="100%" alt="Bharat Kaurav, LLM Engineer at Qure.ai. I build infrastructure for AI agents, and make open-source software faster." src="profile/hero.svg"/></a>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1000&center=true&vCenter=true&width=600&lines=LLM+Engineer+%40+Qure.ai;Building+agent+infrastructure;Open-source+contributor+(Rust+%C2%B7+Python+%C2%B7+Go)" alt="typing"/>
+  <a href="https://www.bharatkaurav.com/"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://www.bharatkaurav.com/blog"><b>Blog</b></a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/bharat-kaurav/"><b>LinkedIn</b></a> &nbsp;·&nbsp;
+  <a href="https://x.com/kaurav_bharat"><b>X</b></a>
 </p>
 
-<p align="center">
-  <a href="https://www.bharatkaurav.com/"><img src="https://img.shields.io/badge/Website-bharatkaurav.com-000?style=flat-square&logo=googlechrome&logoColor=white"/></a>
-  <a href="https://www.linkedin.com/in/bharat-kaurav/"><img src="https://img.shields.io/badge/LinkedIn-bharat--kaurav-0A66C2?style=flat-square&logo=linkedin&logoColor=white"/></a>
-  <a href="https://twitter.com/kaurav_bharat"><img src="https://img.shields.io/badge/X-@kaurav__bharat-000?style=flat-square&logo=x&logoColor=white"/></a>
-</p>
+I work on agentic AI at [Qure.ai](https://www.qure.ai/). Before that: [Foundation Industries](https://www.foundation-industries.com/), [Metzev](https://www.metzev.com/), [unstudio.ai](https://www.unstudio.ai/) and [Styldod](https://www.styldod.com/). I studied computer science at IIT Indore. Away from the screen it's gym, anime and new rabbit holes.
 
-## About me
+## Open source
 
-- LLM Engineer at [Qure.ai](https://www.qure.ai/), working on agentic AI and agent infrastructure
-- CSE, IIT Indore
-- Previously: [Foundation Industries](https://www.foundation-industries.com/) · [Metzev](https://www.metzev.com/) · [unstudio.ai](https://www.unstudio.ai/) · [Styldod](https://www.styldod.com/)
-- Interests: agents, applied ML, MLOps, backend, performance work
-- Off-screen: gym, anime, finding new rabbit holes
+<a href="https://github.com/TheNetherWatcher/oss-contributions"><img width="100%" alt="Open-source and contribution totals, updated daily" src="profile/stats.svg"/></a>
 
-## Tools I use
+Some of the merged speed-ups, each at its best measured case:
 
-<p>
-  <img src="https://skillicons.dev/icons?i=py,ts,rust,go,cpp,bash&theme=dark"/><br/>
-  <img src="https://skillicons.dev/icons?i=pytorch,fastapi,flask,django,react,nextjs&theme=dark"/><br/>
-  <img src="https://skillicons.dev/icons?i=postgres,redis,supabase,docker,aws,githubactions,vercel,linux,git&theme=dark"/>
-</p>
-<p>
-  <img src="https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=anthropic&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Cursor-000?style=flat-square&logo=cursor&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Hugging%20Face-FFD21E?style=flat-square&logo=huggingface&logoColor=black"/>
-  <img src="https://img.shields.io/badge/Diffusers-FF6F00?style=flat-square&logo=huggingface&logoColor=white"/>
-  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white"/>
-  <img src="https://img.shields.io/badge/LlamaIndex-6E44FF?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Lean%204-1F2937?style=flat-square"/>
-</p>
+| Project | What got faster | Before → after | Speed-up |
+|:--|:--|:--|--:|
+| [Leaflet](https://github.com/Leaflet/Leaflet/pull/10585) | Adding 2,000 layers to a collapsed control | 25.2 s → 13 ms | **1,900x** |
+| [nushell](https://github.com/nushell/nushell/pull/19534) | `transpose` on a 40,000-key record | 1,047 ms → 7 ms | **150x** |
+| [pretty-midi](https://github.com/craffel/pretty-midi/pull/271) | Pitch class transitions over 10,000 notes | 569 ms → 6.3 ms | **90x** |
+| [Transformers](https://github.com/huggingface/transformers/pull/50780) | Repeat setup of 7 stop strings | 1,237 ms → 75 ms | **16x** |
 
-## GitHub stats
+Every PR, with what changed and why, is in [oss-contributions](https://github.com/TheNetherWatcher/oss-contributions).
 
-<p align="center">
-  <img height="165" src="https://raw.githubusercontent.com/TheNetherWatcher/TheNetherWatcher/main/profile/stats.svg?v=3"/>
-  <img height="165" src="https://streak-stats.demolab.com?user=TheNetherWatcher&theme=tokyonight&hide_border=true"/>
-</p>
+## Tools
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheNetherWatcher/TheNetherWatcher/main/profile/contrib-3d-dark.svg"/>
-    <img width="95%" alt="3D contribution graph" src="https://raw.githubusercontent.com/TheNetherWatcher/TheNetherWatcher/main/profile/contrib-3d-light.svg"/>
-  </picture>
-</p>
+<img alt="Python, TypeScript, Rust, Go, C++, Bash, PyTorch, FastAPI, Flask, Django, React, Next.js, Postgres, Redis, Supabase, Docker, AWS, GitHub Actions, Vercel, Linux, Git" src="https://skillicons.dev/icons?i=py,ts,rust,go,cpp,bash,pytorch,fastapi,flask,django,react,nextjs,postgres,redis,supabase,docker,aws,githubactions,vercel,linux,git&theme=dark&perline=11"/>
 
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=TheNetherWatcher&style=flat-square&color=7aa2f7&label=Profile+views&abbreviated=true"/>
-</p>
+<br/>
 
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=100&section=footer"/>
-</p>
+<img width="100%" alt="A year of contributions, drawn as a 3D skyline" src="profile/skyline.svg"/>
