@@ -95,28 +95,28 @@ def text(x, y, size, fill, content, font=SANS, weight=400, extra=""):
 
 
 def hero():
-    # Nested squares, each turned a little further than the one around it.
-    count, squares = 22, ""
+    # Sunflower seed layout: each dot turns by the golden angle, and a pulse runs outwards.
+    count, dots = 320, ""
     for i in range(count):
-        half = 122 * 0.885**i
-        squares += (
-            f'<rect x="{-half:.1f}" y="{-half:.1f}" width="{2 * half:.1f}" '
-            f'height="{2 * half:.1f}" transform="rotate({i * 7})" '
-            f'stroke="{ramp(i / (count - 1))}"/>'
+        radius, angle, t = 7.3 * math.sqrt(i + 0.5), i * math.radians(137.508), i / count
+        dots += (
+            f'<circle cx="{radius * math.cos(angle):.1f}" cy="{radius * math.sin(angle):.1f}" '
+            f'r="{1.2 + 2.6 * t:.1f}" fill="{ramp(1 - t)}" style="animation-delay:{4 * t - 4:.2f}s"/>'
         )
     body = (
         text(56, 142, 68, INK, "Bharat Kaurav", weight=700, extra='letter-spacing="-2"')
         + text(58, 196, 25, SOFT, "I build infrastructure for AI agents,")
         + text(58, 230, 25, SOFT, "and make open-source software faster.")
         + text(58, 290, 18, LIME, "LLM Engineer @ Qure.ai", MONO)
-        + f'<g transform="translate(810 180)"><g class="turn" fill="none" stroke-width="1.4">{squares}</g></g>'
+        + f'<g transform="translate(815 180)"><g class="turn">{dots}</g></g>'
     )
     svg(
         "hero.svg", 1000, 360,
         "Bharat Kaurav, LLM Engineer at Qure.ai. I build infrastructure for AI agents, and make open-source software faster.",
         body,
-        "@keyframes t{to{transform:rotate(360deg)}}.turn{animation:t 180s linear infinite}"
-        "@media(prefers-reduced-motion:reduce){.turn{animation:none}}",
+        "@keyframes t{to{transform:rotate(360deg)}}.turn{animation:t 120s linear infinite}"
+        "@keyframes p{50%{opacity:.25}}circle{animation:p 4s ease-in-out infinite}"
+        "@media(prefers-reduced-motion:reduce){.turn,circle{animation:none}}",
     )
 
 
