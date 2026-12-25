@@ -31,3 +31,8 @@ Every PR, with what changed and why, is in [oss-contributions](https://github.co
 <br/>
 
 <img width="100%" alt="A year of contributions, eaten by a snake" src="profile/snake.svg"/>
+
+<p align="center">
+  <img height="42" alt="Profile views, updated daily" src="profile/views.svg"/>
+  <img width="1" height="1" alt="" src="https://komarev.com/ghpvc/?username=TheNetherWatcher&style=pixel"/>
+</p>

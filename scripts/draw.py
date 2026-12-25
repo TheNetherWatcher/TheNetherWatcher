@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 import urllib.request
 from collections import deque
 from datetime import date
@@ -22,6 +23,8 @@ BG, LINE, INK, SOFT, MUTED = "#07060b", "#2a2735", "#f5f3fa", "#bdb8c9", "#8d889
 LIME, CYAN, VIOLET = "#e9ff3d", "#38eaff", "#8257ff"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+
+COUNTER = f"https://komarev.com/ghpvc/?username={USER}&style=flat-square"
 
 QUERY = """
 query($user: String!, $prs: String!, $after: String) {
@@ -115,6 +118,30 @@ def hero():
         "@keyframes t{to{transform:rotate(360deg)}}.turn{animation:t 180s linear infinite}"
         "@media(prefers-reduced-motion:reduce){.turn{animation:none}}",
     )
+
+
+def views():
+    # The README's invisible pixel does the counting; this only draws the total.
+    try:
+        with urllib.request.urlopen(COUNTER, timeout=20) as response:
+            page = response.read(20_000).decode()
+        total = int(re.findall(r">([\d,]+)</text>", page)[-1].replace(",", ""))
+    except (OSError, ValueError, IndexError) as error:
+        print(f"Kept the old view count: {error}")
+        return
+    digits, body = f"{total:,}", ""
+    x = 152
+    for i, digit in enumerate(digits):
+        if digit == ",":
+            body += text(x, 41, 24, MUTED, ",", MONO)
+            x += 12
+            continue
+        body += (
+            f'<rect x="{x}" y="13" width="26" height="34" rx="6" fill="#1b1826"/>'
+            + text(x + 13, 38, 22, ramp(i / max(len(digits) - 1, 1)), digit, MONO, 700, 'text-anchor="middle"')
+        )
+        x += 31
+    svg("views.svg", x + 13, 60, f"{total:,} profile views", text(24, 37, 18, SOFT, "Profile views") + body)
 
 
 def longest_streak(days):
@@ -269,6 +296,7 @@ if __name__ == "__main__":
     merged, projects, calendar = fetch()
     OUT.mkdir(exist_ok=True)
     hero()
+    views()
     stats(merged, projects, calendar)
     snake(calendar)
     print(f"{merged} merged PRs in {projects} projects, {calendar['totalContributions']} contributions")
